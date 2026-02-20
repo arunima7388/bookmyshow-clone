@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>jolly Ticket</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+       
+      .thama  {
+        padding-left: 6%;
+        padding-top: 2%;
+        font-size: 23px;
+        overflow: hidden;
+      }
+     .list{
+      justify-content: space-between;
+      padding-left: 6%;
+      padding-top: 1%;
+      
+     }
+     .list span{
+      border: 1px solid rgb(39, 39, 39);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.2s;
+     }
+     .list span:hover{
+            background: #333;
+        color: #fff;
+     }
+         header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 1% 6% 2% 6%;
+    }
+
+    header h1 {
+      color: #e50914;
+      font-size: 1.6rem;
+    }
+
+    .date-selector {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .date {
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .date.active,
+    .date:hover {
+      background: #e50914;
+      color: #fff;
+    }
+
+    .theatre-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 2% 6% 2% 6%;
+    }
+
+    .theatre {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      padding: 15px 20px;
+    }
+
+    .theatre h2 {
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+
+    .showtimes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .time {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #f8f8f8;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .time.available {
+      border-color: #28a745;
+    }
+
+    .time.fastfilling {
+      border-color: #ffc107;
+    }
+
+    .time:hover {
+      background: #e50914;
+      color: #fff;
+    }
+
+   
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: #fff;
+      border-radius: 10px;
+      padding: 20px;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+      position: relative;
+    }
+
+    .modal-content h3 {
+      margin-bottom: 5px;
+      color: #e50914;
+    }
+
+    .price-filters {
+      margin-bottom: 5px;
+    }
+
+    select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .seats {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      justify-items: center;
+      margin: 15px 0;
+    }
+
+    .seat {
+      width: 25px;
+      height: 25px;
+      background: #ccc;
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+      transition: 0.3s;
+    }
+
+    .seat:hover {
+      transform: scale(1.1);
+    }
+
+    .seat::after {
+      content: attr(data-price);
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.6rem;
+      color: #444;
+    }
+
+    .seat.selected {
+      background: #28a745;
+    }
+
+    .seat.booked {
+      background: #888;
+      cursor: not-allowed;
+    }
+
+    .summary {
+      background: #f8f8f8;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .confirm-btn {
+      background: #28a745;
+      color: #fff;
+    }
+
+    .close-btn {
+      background: #e50914;
+      color: #fff;
+    }
+
+    button:hover {
+      opacity: 0.85;
+    }
+
+   
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 1.3rem;
+      }
+      .modal-content {
+        width: 95%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .theatre h2 {
+        font-size: 1rem;
+      }
+      .seats {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    </style>
+  </head>
+  <body>
+    <div class="menu">
+      <div class="book">
+        <a href="home.html">
+          <img src="Book_My_Show_logo.png" alt="Book My Show logo"
+        /></a>
+      </div>
+      <div class="search">
+        <div class="search_icon">
+          <a href="#" aria-label="Search"><i class="fa fa-search"></i></a>
+        </div>
+        <div class="input">
+          <input
+            type="text"
+            placeholder="Search for Movies,Events,Plays,Sports and Activities"
+          />
+        </div>
+      </div>
+      <div class="city"><a href="#">Delhi </a></div>
+   <div class="sign"><a href="sign.html">Sign In</a></div>
+      <div id="mySidenav" class="sidenav">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()"
+          >&times;</a
+        >
+        <a href="">Hey!</a>
+        <a href="#">Unlock Special Offers & <br />great benefit</a>
+        <a href="#">&#128365; Notification</a>
+        <a href="#">&#xf1b6; Stream Library</a>
+        <a href="#"> &#128179; Play Credit Card</a>
+        <a href="#"> &#9993; Help & Support </a>
+        <a href="#">&#x1F381; Rewards</a>
+        <a href="#">&#x2606; BookAChange</a>
+      </div>
+      <div class="side-menu" onclick="openNav()">&#9776;</div>
+    </div>
+    <script>
+      function openNav() {
+        document.getElementById("mySidenav").style.width = "250px";
+      }
+
+      function closeNav() {
+        document.getElementById("mySidenav").style.width = "0";
+      }
+    </script>
+    </div>
+    <div class="menu_list">
+      <div class="movies">
+        <a href="movies.html">Movies</a>
+      </div>
+      <div class="Stream"><a href="stream.html">Stream</a></div>
+      <div class="Events"><a href="event.html">Events</a></div>
+      <div class="Plays"><a href="plays.html">Plays</a></div>
+     
+      <div class="Activities"><a href="activity.html">Activities</a></div>
+
+      <div class="show1"><a href="card.html">Gift Cards</a></div>
+    </div>
+    <div class="thama"><h1>The Conjuring: Last Rites (Preview)</h1></div>
+    <div class="list">
+      <span>Movie runtime:2h 30m</span>
+      <span>UA16+</span>
+      <span>English</span>
+      
+      
+      <span>Horror</span>
+    </div>
+    </div>
+     <header>
+    <h1>Now Showing - English 2D</h1>
+    <div class="date-selector">
+      <div class="date active">Sat<br>25 Oct</div>
+      <div class="date">Sun<br>26 Oct</div>
+      <div class="date">Mon<br>27 Oct</div>
+      <div class="date">Tue<br>28 Oct</div>
+      <div class="date">Wed<br>29 Oct</div>
+    </div>
+  </header>
+
+  <div class="theatre-list">
+      <div class="theatre">
+         <h2>PVR Anupam - Connaught Place</h2>
+         <div class="showtimes">
+         <div class="time available">09:30 AM</div>
+         <div class="time">12:30 PM</div>
+         <div class="time fastfilling">03:30 PM</div>
+         <div class="time fastfilling">06:30 PM</div>
+         </div>
+    </div>
+     
+
+    <div class="theatre">
+      <h2>Cinepolis Cross River Mall - Shahdara</h2>
+      <div class="showtimes">
+        <div class="time available">09:10 AM</div>
+        <div class="time">12:05 PM</div>
+        <div class="time fastfilling">03:10 PM</div>
+        <div class="time fastfilling">06:30 PM</div>
+      </div>
+    </div>
+
+    <div class="theatre">
+      <h2>Gagan Theatre - New Delhi</h2>
+      <div class="showtimes">
+        <div class="time">09:30 AM</div>
+        <div class="time">12:30 PM</div>
+        <div class="time available">03:30 PM</div>
+        <div class="time">06:30 PM</div>
+      </div>
+    </div>
+    <div class="theatre">
+      <h2>Cinepolis:Unity One Mall Rohini,Delhi</h2>
+      <div class="showtimes">
+        <div class="time">09:30 AM</div>
+        <div class="time">12:30 PM</div>
+        <div class="time available">03:30 PM</div>
+        <div class="time">06:30 PM</div>
+         <div class="time">09:30 PM</div>
+      </div>
+    </div>
+    <div class="theatre">
+      <h2>Patel Nagar</h2>
+      <div class="showtimes">
+        <div class="time">01:30 AM</div>
+        <div class="time">3:30 PM</div>
+        <div class="time available">05:30 PM</div>
+        <div class="time">08:30 PM</div>
+         <div class="time">10:30 PM</div>
+             <div class="time">11:30 PM</div>
+      </div>
+    </div>
+  </div>
+
+ 
+  <div class="modal" id="seatModal">
+    <div class="modal-content">
+      <h3>Select Your Seats</h3>
+
+      <div class="price-filters">
+        <label for="priceRange">Price Range: </label>
+        <select id="priceRange">
+          <option value="all">All</option>
+          <option value="0-500">₹0 - ₹500</option>
+          <option value="501-1000">₹501 - ₹1000</option>
+          <option value="1001-2000">₹1001 - ₹2000</option>
+        </select>
+      </div>
+
+      <div class="seats" id="seatContainer"></div>
+
+      <div class="summary" id="summary">Selected Seats: 0 | Total: ₹0</div>
+
+      <div class="modal-buttons">
+        <button class="close-btn" id="closeModal">Cancel</button>
+        <button class="confirm-btn" id="confirmBooking">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById("seatModal");
+    const seatContainer = document.getElementById("seatContainer");
+    const closeModal = document.getElementById("closeModal");
+    const confirmBooking = document.getElementById("confirmBooking");
+    const summary = document.getElementById("summary");
+    const priceRange = document.getElementById("priceRange");
+
+    let seatData = [];
+
+  
+    document.querySelectorAll(".date").forEach((date) => {
+      date.addEventListener("click", () => {
+        document.querySelectorAll(".date").forEach((d) => d.classList.remove("active"));
+        date.classList.add("active");
+      });
+    });
+
+   
+    document.querySelectorAll(".time").forEach((time) => {
+      time.addEventListener("click", () => {
+        modal.style.display = "flex";
+        generateSeats();
+        updateSummary();
+      });
+    });
+
+    
+    function generateSeats() {
+      seatContainer.innerHTML = "";
+      seatData = [];
+
+      for (let i = 1; i <= 40; i++) {
+        let price = i <= 15 ? 400 : i <= 30 ? 800 : 1500; 
+        let isBooked = Math.random() < 0.2;
+        seatData.push({ id: i, price, booked: isBooked, selected: false });
+      }
+
+      renderSeats();
+    }
+
+   
+    function renderSeats() {
+      seatContainer.innerHTML = "";
+      const selectedRange = priceRange.value;
+
+      seatData.forEach((seat) => {
+        if (
+          selectedRange !== "all" &&
+          !(
+            (selectedRange === "0-500" && seat.price <= 500) ||
+            (selectedRange === "501-1000" && seat.price > 500 && seat.price <= 1000) ||
+            (selectedRange === "1001-2000" && seat.price > 1000)
+          )
+        ) {
+          return;
+        }
+
+        const div = document.createElement("div");
+        div.classList.add("seat");
+        if (seat.booked) div.classList.add("booked");
+        if (seat.selected) div.classList.add("selected");
+        div.dataset.price = "₹" + seat.price;
+
+        div.addEventListener("click", () => {
+          if (!seat.booked) {
+            seat.selected = !seat.selected;
+            div.classList.toggle("selected");
+            updateSummary();
+          }
+        });
+
+        seatContainer.appendChild(div);
+      });
+    }
+
+   
+    function updateSummary() {
+      const selectedSeats = seatData.filter((s) => s.selected);
+      const total = selectedSeats.reduce((sum, s) => sum + s.price, 0);
+      summary.textContent = `Selected Seats: ${selectedSeats.length} | Total: ₹${total}`;
+    }
+ priceRange.addEventListener("change", () => renderSeats());
+
+    
+    closeModal.addEventListener("click", () => (modal.style.display = "none"));
+
+  
+    confirmBooking.addEventListener("click", () => {
+      const selectedSeats = seatData.filter((s) => s.selected);
+      if (selectedSeats.length === 0) {
+        alert("Please select at least one seat.");
+        return;
+      }
+      const total = selectedSeats.reduce((sum, s) => sum + s.price, 0);
+      alert(`Booking Confirmed!\nSeats: ${selectedSeats.length}\nTotal: ₹${total}`);
+      modal.style.display = "none";
+    });
+
+    
+    window.addEventListener("click", (e) => {
+      if (e.target === modal) modal.style.display = "none";
+    });
+  </script>
+   <footer class="footer">
+      <div class="footer-top">
+        <div class="footer-top-left">
+          <p>
+            🎭<b>List your Show</b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Got a
+            show, event, activity or a great experience? Partner with us & get
+            listed on BookMyShow
+          </p>
+        </div>
+       <a href="contact.html"> <button class="contact-btn">Contact today!</button></a>
+      </div>
+
+      <div class="footer-icons">
+        <div>
+          <i class="fa-solid fa-headset"
+            ><img src="customer.png" alt="customer_care"
+          /></i>
+          <p>24/7 CUSTOMER CARE</p>
+        </div>
+        <div>
+          <i class="">
+            <img src="ticket.png" alt="ticket_icon" />
+          </i>
+          <p>RESEND BOOKING CONFIRMATION</p>
+        </div>
+        <div>
+          <i class=""><img src="email.png" alt="email_icon" /></i>
+          <p>SUBSCRIBE TO THE NEWSLETTER</p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <div class="footer-section">
+          <h4>UPCOMING MOVIES IN DELHI</h4>
+          <p>
+            <a href="movies.html">Wari Loidri</a> |
+            <a href="movies.html">Chaniya Toli</a> |
+            <a href="movies.html">Sharthopor</a> |
+            <a href="movies.html">Premachi Goshta 2</a> |
+            <a href="movies.html">Lipun</a> |
+            <a href="movies.html">Yotki Thamoi</a> |
+            <a href="movies.html">Green</a> | <a href="movies.html">Aridra</a> |
+            <a href="movies.html">Erra Cheera</a> |
+            <a href="movies.html">Sunita</a>
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h4>MOVIES BY GENRE</h4>
+          <p>
+            <a href="movies.html">Drama Movies</a> |
+            <a href="event.html">Comedy Movies</a> |
+            <a href="movies.html">Action Movies</a> |
+            <a href="movies.html">Romantic Movies</a> |
+            <a href="movies.html">Adventure Movies</a> |
+            <a href="movies.html">Thriller Movies</a> |
+            <a href="movies.html">Crime Movies</a> |
+            <a href="movies.html">Family Movies</a> |
+            <a href="movies.html">Fantasy Movies</a> |
+            <a href="movies.html">Anime Movies</a>
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h4>MOVIES BY LANGUAGE</h4>
+          <p>
+            <a href="movies.html">Movies in Hindi</a> |
+            <a href="movies.html">Movies in English</a> |
+            <a href="movies.html">Movies in Telugu</a> |
+            <a href="movies.html">Movies in Tamil</a> |
+            <a href="movies.html">Movies in Malayalam</a> |
+            <a href="movies.html">Movies in Punjabi</a> |
+            <a href="movies.html">Movies in Japanese</a> |
+            <a href="movies.html">Movies in Portuguese</a> |
+            <a href="movies.html">Movies in Chattisgarhi</a>
+          </p>
+        </div>
+
+        <div class="footer-section"></div>
+
+        <div class="footer-section">
+          <h4>EVENTS IN TOP CITIES</h4>
+          <p>
+            <a href="event.html">Events in Mumbai</a> |
+            <a href="event.html">Events in Delhi-NCR</a> |
+            <a href="event.html">Events in Chennai</a> |
+            <a href="event.html">Events in Bengaluru</a> |
+            <a href="event.html">Events in Hyderabad</a> |
+            <a href="event.html">Events in Pune</a> |
+            <a href="event.html">Events in Ahmedabad</a> |
+            <a href="event.html">Events in Kolkata</a> |
+            <a href="event.html">Events in Kochi</a>
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h4>CINEMAS IN TOP CITIES</h4>
+          <p>
+            <a href="">Cinemas in Mumbai</a> |
+            <a href="#">Cinemas in Delhi-NCR</a> |
+            <a href="#">Cinemas in Chennai</a> |
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h4>PLAYS IN TOP CITIES</h4>
+          <p>
+            <a href="plays.html">Plays in Mumbai</a> |
+            <a href="plays.html">Plays in Delhi-NCR</a> |
+            <a href="plays.html">Plays in Chennai</a> |
+            <a href="plays.html">Plays in Bengaluru</a> |
+            <a href="plays.html">Plays in Hyderabad</a> |
+            <a href="plays.html">Plays in Pune</a> |
+            <a href="plays.html">Plays in Ahmedabad</a> |
+            <a href="plays.html">Plays in Kolkata</a> |
+            <a href="plays.html">Plays in Kochi</a>
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h4>ACTIVITIES IN TOP CITIES</h4>
+          <p>
+            <a href="activity.html">Activities in Mumbai</a> |
+            <a href="activity.html">Activities in Delhi-NCR</a> |
+            <a href="activity.html">Activities in Chennai</a> |
+            <a href="activity.html">Activities in Bengaluru</a> |
+            <a href="activity.html">Activities in Pune</a> |
+            <a href="activity.html">Activities in Ahmedabad</a> |
+            <a href="activity.html">Activities in Kolkata</a> |
+            <a href="activity.html">Activities in Kochi</a>
+          </p>
+        </div>
+        <div class="show_logo"><img src="logo.svg" alt="logo" /></div>
+        <div class="app">
+          <a href="https://www.facebook.com"
+            ><img src="facebook.png" alt="facebook" /></a
+          ><a href="https://www.youtube.com"
+            ><img src="youtube.png" alt="youtube" /></a
+          ><a href="https://www.instagram.com" alt="instagram"
+            ><img src="instagram.png" alt="instagram" /></a
+          ><a href="https://x.com/"><img src="twitter.png" alt="twitter" /></a
+          ><a href="https://in.linkedin.com" alt="linked in"
+            ><img src="in.png" alt="linked_in "
+          /></a>
+        </div>
+        <div class="copyright">copyright 2025 @ Arunima Mishra</div>
+        <div class="copyright">
+          The content and images Used on this site are copyright veste with the
+          respective owners. The use of the cotent and imags on this website is
+          intended tp promote the artist shall be implied Unauthorized use is
+          prohibited and punishble by law .
+        </div>
+      </div>
+    </footer>
+
+  </body>
+</html>
